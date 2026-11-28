@@ -27,7 +27,7 @@ export default function OverviewPage({ params }: PageProps<"/dashboard/business/
 type Sale = { price_cents: number; paid_at: string };
 type Refund = { amount_cents: number; completed_at: string };
 type Balance = { purchase_id: string; visit_account_id: string; remaining: number; expires_at: string | null };
-type Activity = { id: number; kind: string; delta: number; created_at: string; visit_account_id: string };
+type Activity = { id: number; kind: string; delta: number; created_at: string; visit_account_id: string; method: string | null };
 
 const ACTIVITY_LABEL: Record<string, string> = {
   grant: "Bought a package",
@@ -120,7 +120,7 @@ async function OverviewContent({ params }: { params: Promise<{ providerId: strin
         .returns<{ id: string; price_cents: number; visits_purchased: number }[]>(),
       db
         .from("visit_ledger")
-        .select("id, kind, delta, created_at, visit_account_id")
+        .select("id, kind, delta, created_at, visit_account_id, method")
         .eq("provider_id", providerId)
         .order("created_at", { ascending: false })
         .limit(10)
@@ -322,7 +322,8 @@ async function OverviewContent({ params }: { params: Promise<{ providerId: strin
                     </>
                   }
                 >
-                  {clientLink(a.visit_account_id)} <span className="text-ink-muted">· {ACTIVITY_LABEL[a.kind] ?? a.kind}</span>
+                  {clientLink(a.visit_account_id)} <span className="text-ink-muted">· {ACTIVITY_LABEL[a.kind] ?? a.kind}
+                    {a.kind === "deduct" && a.method === "virtual" ? " (online)" : ""}</span>
                 </Row>
               ))}
             </ul>

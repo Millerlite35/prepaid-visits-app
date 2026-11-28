@@ -13,6 +13,8 @@ import { adjustAction, refundAction } from "./money-actions";
 import { AdjustForm, RefundForm } from "./money-forms";
 import { CardList } from "./card-list";
 import { PassButtons } from "./pass-buttons";
+import { recordVirtualVisit } from "./visit-actions";
+import { VirtualVisit } from "./virtual-visit";
 import { Icon } from "@/components/icons";
 
 export const metadata: Metadata = { title: `Client · ${brand.name}` };
@@ -38,7 +40,7 @@ type Purchase = {
   terms_version: number;
   stripe_payment_intent_id: string | null;
 };
-type LedgerRow = { id: number; kind: string; delta: number; note: string | null; created_at: string; purchase_id: string | null };
+type LedgerRow = { id: number; kind: string; delta: number; note: string | null; created_at: string; purchase_id: string | null; method: string | null };
 
 const KIND_LABEL: Record<string, string> = {
   grant: "Package purchased",
@@ -93,7 +95,7 @@ async function ClientContent({ params }: PageProps<"/dashboard/business/[provide
     accountId
       ? db
           .from("visit_ledger")
-          .select("id, kind, delta, note, created_at, purchase_id")
+          .select("id, kind, delta, note, created_at, purchase_id, method")
           .eq("visit_account_id", accountId)
           .order("created_at", { ascending: false })
           .limit(200)
@@ -179,7 +181,20 @@ async function ClientContent({ params }: PageProps<"/dashboard/business/[provide
 
       {/* pass panel comes first in the page order (phones), and sits on the right on wide screens */}
       <div className="mt-8 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <Card title="Pass and QR cards" padded={false} className="lg:col-start-2 lg:row-start-1">
+        <div className="space-y-6 lg:col-start-2 lg:row-start-1">
+        <Card title="Online session">
+          <p className="mb-3 text-sm text-ink-muted">
+            Saw this client online? Take a {one} off their plan without a scan.
+          </p>
+          <VirtualVisit
+            action={recordVirtualVisit.bind(null, providerId, clientId)}
+            providerId={providerId}
+            one={one}
+            many={many}
+            disabled={!accountId || (balance?.usable_visits ?? 0) < 1}
+          />
+        </Card>
+        <Card title="Pass and QR cards" padded={false}>
           <div className="divide-y divide-line">
             <div className="px-5 py-4">
               <h3 className={subhead}>Pass</h3>
@@ -214,6 +229,7 @@ async function ClientContent({ params }: PageProps<"/dashboard/business/[provide
             </div>
           </div>
         </Card>
+        </div>
 
         <div className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-1">
           <Card title="Purchases" padded={false}>
@@ -277,6 +293,7 @@ async function ClientContent({ params }: PageProps<"/dashboard/business/[provide
                       <td className="py-2 pr-3 text-ink-muted">{fmt(l.created_at, true)}</td>
                       <td className="py-2 pr-3">
                         {KIND_LABEL[l.kind] ?? l.kind}
+                        {l.kind === "deduct" && l.method === "virtual" && " (online)"}
                         {l.note && (l.kind === "adjust" || l.kind === "refund") && l.note !== "Refund" && (
                           <span className="block text-xs text-ink-muted">{l.note}</span>
                         )}

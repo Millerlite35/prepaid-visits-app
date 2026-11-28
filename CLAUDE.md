@@ -23,7 +23,8 @@ healthcare attorney and an independent security review).
    Every change is a ledger row. Undo is a new row.
 4. **Money never touches our accounts.** Stripe Connect sends funds to the provider.
 5. **Check-in goes through `record_visit()`** (atomic, locks the account). Do not
-   re-implement deduction logic in app code.
+   re-implement deduction logic in app code. (Since 0022 the rules live in
+   `record_visit_for_account()`; `record_visit` = scans, `record_virtual_visit` = online visits.)
 6. **Browsers never read tables directly for clients.** The public page and scanner talk
    to the server; the server uses the service role after its own checks.
 7. **No real client data until:** a BAA-eligible host/database plan is in place and the
@@ -123,13 +124,18 @@ Files in `supabase/migrations/`, run in order:
     `remove-actions.ts`). Closed businesses: no purchase page (`loadPublicProvider` filters `closed_at`),
     hidden from the dashboard list (a "Closed" list links to their records), banner on their pages.
 
+22. `0022_virtual_visits.sql`: `visit_ledger.method` ('scan' | 'virtual', deduct rows only; old rows set
+    to 'scan') and `request_id` (unique: same request = same visit). Deduction rules moved into server-only
+    `record_visit_for_account()`; `record_visit(token…)` (unchanged signature/results) and new
+    `record_virtual_visit(provider, client, user, request_id, force)` wrap it. Note "Check-in (online)".
+
 **Every new view** must be created `with (security_invoker = true)` (or altered so), and
 covered by an anon/stranger check in a test. Postgres views otherwise bypass RLS.
 Then `supabase/seed.sql` (fake demo provider). Tests (each ends with a PASSED result row):
 `visit_logic_test.sql`, `access_rules_test.sql`, `provider_setup_test.sql`,
 `page_settings_test.sql`, `checkout_test.sql`, `clients_test.sql`, `refunds_test.sql`,
 `staff_test.sql`, `external_refunds_test.sql`, `support_test.sql`, `rate_limits_test.sql`,
-`backup_codes_test.sql`, `provider_contact_test.sql`, `usual_price_test.sql`, `api_grants_test.sql`, `session_trust_test.sql`, `passkey_test.sql`, `business_removal_test.sql`
+`backup_codes_test.sql`, `provider_contact_test.sql`, `usual_price_test.sql`, `api_grants_test.sql`, `session_trust_test.sql`, `passkey_test.sql`, `business_removal_test.sql`, `virtual_visits_test.sql`
 in `supabase/tests/`.
 Re-run all after any schema change.
 **New settings columns on providers** must be added to the `grant update (...)` list.
@@ -519,9 +525,13 @@ default), plus a privilege check in `provider_setup_test.sql`.
   founder). Friendly `error.tsx`, `global-error.tsx`, `not-found.tsx` in `src/app`.
 - Not covered: browser-only errors. Before real data, alerts move to the BAA email service.
 
-## Next build: virtual visits (planned Saturday Nov 28, 2026)
+## Virtual (online) visits (built Nov 28, 2026)
 Why: a therapist in the provider survey would only use the app "if it supported virtual practice".
-- **Option 1 (build this):** "Record virtual visit" button on the client page, owners + managers
+- **Built:** client page > "Online session" panel > "Record online visit" (`virtual-visit.tsx`,
+  `visit-actions.ts`, owners + managers): confirm step, requestId per attempt, duplicate-in-2-min asks
+  again (force), Undo via the scanner's `undoCheckIn`, audit `visit.recorded_online`, scanner rate limit.
+  History and the overview feed show "Check-in (online)". Migration 0022 + `virtual_visits_test.sql`.
+- **Original spec (Option 1):** "Record virtual visit" button on the client page, owners + managers
   (`requireManager`). Deducts one visit WITHOUT a scan, still through `record_visit()` (hard rule 5): add a
   "how" value to the visit (scan | virtual) in a new migration, so the ledger/history shows it; same result
   codes, soonest-expiring package first, Undo works as for scans. Confirm step before deducting (no double
