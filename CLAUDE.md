@@ -550,9 +550,9 @@ Why: a therapist in the provider survey would only use the app "if it supported 
 - **Pricing (founder decided Nov 21, 2026): monthly fee ONLY, $19.99/month founder price, we take nothing
   from sales** ("nothing off the top" is the pitch). Plan: first 50 practices keep $19.99 for life; new
   practices move to $29.99 after some success; a fee on sales may come later, once established (never
-  promise "never"). The 1% `platformFeePercent` in `src/config/payments.ts`
-  was a build-time placeholder (step 4a) and must go to 0 (also the help FAQ fee answer and the refund
-  `refund_application_fee` logic). A monthly subscription (Stripe Billing on the platform account) is NOT
+  promise "never"). **Done Nov 21, 2026 (2a0f10a): `platformFeePercent` = 0** in `src/config/payments.ts`;
+  checkout sends no application fee while it's 0, and help/terms wording follow the setting (the refund
+  `refund_application_fee: true` is harmless at 0). A monthly subscription (Stripe Billing on the platform account) is NOT
   built yet. The business plan doc (Draft v4) still says subscription + small platform fee: update it.
   Survey and call sheet test the $19.99 price.
 - Stripe account style (who is liable for chargebacks/negative balances): testing with
