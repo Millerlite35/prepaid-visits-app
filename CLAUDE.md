@@ -548,9 +548,16 @@ Why: a therapist in the provider survey would only use the app "if it supported 
   hosting/BAA decision; a verified sending domain is needed either way.
 - Resending a pass email / rate limits on repeat purchases: not built yet (steps 9, 11).
 - **Pricing (founder decided Nov 21, 2026): monthly fee ONLY, $19.99/month founder price, we take nothing
-  from sales** ("nothing off the top" is the pitch). Plan: first 50 practices keep $19.99 for life; new
-  practices move to $29.99 after some success; a fee on sales may come later, once established (never
-  promise "never"). **Done Nov 21, 2026 (2a0f10a): `platformFeePercent` = 0** in `src/config/payments.ts`;
+  from sales** ("nothing off the top" is the pitch). **Updated Nov 28, 2026, three stages:**
+  (1) **Founders = first 50 practices: $19.99/month AND 0% of sales, locked in for life** (the founder
+  promise covers both; founder terms must say so; record a founder flag + join date when billing is built).
+  (2) Practice 51+: $29.99/month, 0%. (3) Once established: add a sales fee as a CHOICE, not stacked on top
+  (e.g. Flat $29.99 + 0% OR Pay-as-you-go $0 + 2%; 1% of $3k/month sales = $30). Move to stage 3 only when
+  most hold: monthly churn < 3-5% and founders active 6+ months; typical practice sells packages monthly
+  (~$2k+); growth largely by referral; product complete (Wallet passes, HIPAA setup, billing, uptime,
+  support); new practices accept $29.99 easily; ~150-300 paying practices. Existing stage-2 practices keep
+  their price or get 90 days' notice; new pricing always shown before sign-up. Needs a per-practice fee
+  (today one global `platformFeePercent`): small migration + checkout change, built with billing. **Done Nov 21, 2026 (2a0f10a): `platformFeePercent` = 0** in `src/config/payments.ts`;
   checkout sends no application fee while it's 0, and help/terms wording follow the setting (the refund
   `refund_application_fee: true` is harmless at 0). A monthly subscription (Stripe Billing on the platform account) is NOT
   built yet. The business plan doc (Draft v4) still says subscription + small platform fee: update it.
