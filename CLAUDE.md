@@ -583,6 +583,17 @@ Why: a therapist in the provider survey would only use the app "if it supported 
   business account, never the practice's) and this app on `app.visitbundle.com`. No tracking
   pixels/analytics on app pages; no "HIPAA compliant" claims on the marketing site. Needed before Apple pass setup and the
   Stripe platform name.
+- **Marketing site plan (decided Nov 28, 2026; built in Lovable, VisitBundle workspace).** Lovable prompt:
+  `demo/lovable-prompt.md`; upload pack (9 images): `demo/lovable-upload/`; full assets: `demo/website-assets/`
+  (all git-ignored). **Now: ONE page** (hero, how it works, online sessions, practice at a glance, flyers/cards,
+  who it's for, video, founding pricing, built with care, FAQ, closing) **+ /privacy**. Every "Join early
+  access" button opens the survey (one list). No HIPAA/Wallet/Klarna claims. The Nov 21 walkthrough video
+  still shows Klarna + Apple/Google Wallet scenes: re-cut before it goes public (or hide the video).
+  **Later, in this order:** (1) after the first few weeks of outreach: pages per profession (/therapists,
+  /chiropractors…, same layout, trade-specific wording, linked from matching outreach messages) for the groups
+  that respond best; (2) once billing exists and real customers ask questions: separate Pricing and FAQ pages;
+  (3) if people ask who's behind it: a short About page; (4) long term, only if Google traffic is wanted: guides
+  or a blog. Logo: placeholder; pay a designer once funded (swap is one file).
 - Hosting provider with BAA: options, prices (Oct 2026) and attorney questions in
   `docs/hosting-options.md`. Recommended: free Vercel Hobby + current Supabase now (fake data
   only, gives real https links); BAA setup chosen after the attorney answers. Step-by-step for the
